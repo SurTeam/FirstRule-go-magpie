@@ -55,3 +55,24 @@ test('whole model list, empty selection and legacy input', () => {
   assert.deepEqual(selected([]), []);
   assert.equal(connect({ gateway, model: [{ id: 'example/legacy' }] })['providers.magpie.models'].length, 1);
 });
+
+test('startup selects a raw model ID without narrowing the provider catalog', () => {
+  assert.equal(agent.startup.config, '~/.firstrule-go/agent/settings.json');
+  assert.equal(agent.startup.format, 'json');
+  assert.equal(agent.startup.model, 'defaultModel');
+  assert.deepEqual(agent.startup.keys, { defaultProvider: 'magpie' });
+  assert.equal(agent.prefix ?? '', '');
+
+  const models = [{ id: 'vendor/a' }, { id: 'group/b' }];
+  for (const model of models) {
+    const config = connect({ gateway, model, models });
+    const key = `providers.${agent.startup.keys.defaultProvider}.models`;
+    assert.deepEqual(config[key].map(m => m.id), ['vendor/a', 'group/b']);
+    assert.ok(!('defaultModel' in config || 'defaultProvider' in config));
+  }
+});
+
+test('a single selected model works without a catalog', () => {
+  const config = connect({ gateway, model: { id: 'vendor/a' } });
+  assert.deepEqual(config['providers.magpie.models'].map(m => m.id), ['vendor/a']);
+});
