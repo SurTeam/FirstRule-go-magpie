@@ -106,15 +106,19 @@ export const agent = {
   dir: "~/.firstrule-go/agent",
   config: "~/.firstrule-go/agent/models.json",
   format: "json",
-  // 不写 model：FirstRule 没有单一「当前模型」键，它读取整个 magpie
-  // provider，把选中的模型存在自己的会话里（/model）。省略后 magpie 不显示
-  // 模型选择器，只写 connect 返回的全部模型。
+  // Magpie 单独管理启动配置，模型 ID 与 models.json 中的原始 ID 一致。
+  startup: {
+    config: "~/.firstrule-go/agent/settings.json",
+    format: "json",
+    model: "defaultModel",
+    keys: { defaultProvider: PROVIDER_ID },
+  },
   library: {
     mcp: "~/.firstrule-go/agent/mcp.json",
     mcpFormat: "claude",
     skills: "~/.firstrule-go/agent/skills",
   },
-  notice: "Restart FirstRule Go after changing its Magpie models.",
+  notice: "Restart FirstRule Go to use the selected default model.",
 };
 
 export function connect({ gateway, model, models }) {
